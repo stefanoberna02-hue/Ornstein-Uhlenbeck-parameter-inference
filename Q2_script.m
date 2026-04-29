@@ -1,0 +1,74 @@
+%% Numerical Simulation of the Ornstein-Uhlenbeck Process
+% We consider the Ornstein-Uhlenbeck (OU) SDE:
+%
+% dX(t) = -alpha * X(t) dt + sqrt(2*sigma) dW(t),   X(0) = X0
+% 
+% its solution X(t) is ergodic and its distribution
+% converges as t -> inf to the invariant measure:
+%
+% mu_inf = N(0, sigma/alpha)
+%
+% with probability density function:
+%
+% rho_inf(x) = sqrt(alpha/(2*pi*sigma)) * exp(-alpha*x^2 / (2*sigma))
+%
+% With this script we approximate M = 1e4 independent realisations of X(t) on [0,T] with
+% T = 1e3, using the Euler-Maruyama (EM) scheme with step h = 2^{-9}.
+% Parameters: alpha = 1, sigma = 1, X0 = 0.
+clear; close all; clc;
+
+%% Parameters
+alpha = 1; % drift coefficient
+sigma = 1; % diffusion coefficient
+X0 = 0; % initial condition
+T = 1e3; % final time (large enough to reach stationarity)
+h = 2^(-9); % EM time step
+M = 1e4; % number of independent realisations
+N = round(T/h); % number of time steps
+
+%% Function handles for drift and diffusion
+f = @(t, x) -alpha * x;
+g = @(t, x)  sqrt(2*sigma) * ones(size(x));
+
+%% Loop over realizations and save final value
+X_T = zeros(M, 1);
+fprintf('Running %d Euler-Maruyama realisations\n', M);
+tic
+for m = 1:M
+    dW          = sqrt(h) * randn(N, 1); % one BM realisation
+    Y      = euler_maruyama(f, g, X0, h, dW); % full path (N+1 x 1)
+    X_T(m)      = Y(end); % keep only X(T)
+    % X_path is overwritten at next iteration
+end
+fprintf('Done in %.1f s\n\n', toc);
+ 
+%% Invariant density
+rho_inf = @(x) sqrt(alpha / (2*pi*sigma)) .* exp(-alpha .* x.^2 / (2*sigma));
+ 
+%% Plots (LLM)
+figure('Name', 'Q2 - Histogram vs Invariant Density', 'NumberTitle', 'off');
+ 
+histogram(X_T, 80, ...
+    'Normalization', 'pdf', ...
+    'FaceColor',     [0.3 0.6 0.9], ...
+    'EdgeColor',     'none', ...
+    'FaceAlpha',     0.75);
+hold on;
+ 
+x_plot = linspace(min(X_T) - 0.5, max(X_T) + 0.5, 600);
+plot(x_plot, rho_inf(x_plot), 'r-', 'LineWidth', 2.5);
+ 
+legend('Histogram of $X(T)$', '$\rho_\infty(x) = \mathcal{N}(0,\,\sigma/\alpha)$', ...
+    'Interpreter', 'latex', 'FontSize', 13, 'Location', 'northwest');
+xlabel('$x$',     'Interpreter', 'latex', 'FontSize', 14);
+ylabel('Density', 'Interpreter', 'latex', 'FontSize', 13);
+title(sprintf(['EM simulation: $X(T)$ vs invariant measure $\\mu_\\infty$\n' ...
+               '$\\alpha=%.0f,\\;\\sigma=%.0f,\\;T=10^3,\\;h=2^{-9},\\;M=10^4$'], ...
+               alpha, sigma), 'Interpreter', 'latex', 'FontSize', 13);
+grid on; box on; hold off;
+ 
+%% Numerical verification of mean and variance
+fprintf('--- Numerical check against mu_inf = N(0, sigma/alpha) ---\n');
+fprintf('  Theoretical mean : %6.4f  |  Sample mean : %6.4f\n', 0,           mean(X_T));
+fprintf('  Theoretical var  : %6.4f  |  Sample var  : %6.4f\n', sigma/alpha,  var(X_T));
+ 
