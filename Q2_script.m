@@ -44,29 +44,46 @@ fprintf('Done in %.1f s\n\n', toc);
  
 %% Invariant density
 rho_inf = @(x) sqrt(alpha / (2*pi*sigma)) .* exp(-alpha .* x.^2 / (2*sigma));
- 
 %% Plots (LLM)
-figure('Name', 'Q2 - Histogram vs Invariant Density', 'NumberTitle', 'off');
- 
-histogram(X_T, 80, ...
+figure('Name', 'Q2 - Histogram vs Invariant Density', 'Color', 'w'); 
+
+h_plot = histogram(X_T, 80, ...
     'Normalization', 'pdf', ...
-    'FaceColor',     [0.3 0.6 0.9], ...
-    'EdgeColor',     'none', ...
-    'FaceAlpha',     0.75);
+    'FaceColor',     [0.2 0.5 0.8], ...
+    'EdgeColor',     'w', ... 
+    'FaceAlpha',     0.7);
 hold on;
- 
-x_plot = linspace(min(X_T) - 0.5, max(X_T) + 0.5, 600);
-plot(x_plot, rho_inf(x_plot), 'r-', 'LineWidth', 2.5);
- 
-legend('Histogram of $X(T)$', '$\rho_\infty(x) = \mathcal{N}(0,\,\sigma/\alpha)$', ...
-    'Interpreter', 'latex', 'FontSize', 13, 'Location', 'northwest');
-xlabel('$x$',     'Interpreter', 'latex', 'FontSize', 14);
-ylabel('Density', 'Interpreter', 'latex', 'FontSize', 13);
-title(sprintf(['EM simulation: $X(T)$ vs invariant measure $\\mu_\\infty$\n' ...
-               '$\\alpha=%.0f,\\;\\sigma=%.0f,\\;T=10^3,\\;h=2^{-9},\\;M=10^4$'], ...
-               alpha, sigma), 'Interpreter', 'latex', 'FontSize', 13);
-grid on; box on; hold off;
- 
+
+x_plot = linspace(min(X_T) - 1, max(X_T) + 1, 1000); 
+plot(x_plot, rho_inf(x_plot), 'Color', [0.85 0.1 0.1], 'LineWidth', 2);
+
+
+ax = gca;
+ax.FontSize = 12;
+ax.TickLabelInterpreter = 'latex';
+ax.Box = 'off';
+ax.LineWidth = 1.2;
+margin = 0.15 * (max(X_T) - min(X_T)); 
+xlim([min(X_T) - margin, max(X_T) + margin]);
+ylim([0, max(rho_inf(x_plot)) * 1.25]); 
+
+grid on;
+ax.GridAlpha = 0.3;
+ax.GridLineStyle = '--';
+
+legend('EM-computed X(T) histogram', 'Theoretical $\mu_\infty$', ...
+    'Interpreter', 'latex', 'FontSize', 12, 'Location', 'northeast', ...
+    'EdgeColor', 'none', 'Color', 'none');
+
+xlabel('$x$', 'Interpreter', 'latex', 'FontSize', 15);
+ylabel('$p(x)$', 'Interpreter', 'latex', 'FontSize', 15);
+
+line1 = '\textbf{Invariant Measure Verification}';
+line2 = sprintf('$\\alpha=%.0f, \\sigma=%.0f, T=10^3, h=2^{-9}, M=10^4$', alpha, sigma);
+
+title({line1, line2}, 'Interpreter', 'latex', 'FontSize', 13);
+           
+hold off;
 %% Numerical verification of mean and variance
 fprintf('--- Numerical check against mu_inf = N(0, sigma/alpha) ---\n');
 fprintf('  Theoretical mean : %6.4f  |  Sample mean : %6.4f\n', 0,           mean(X_T));
