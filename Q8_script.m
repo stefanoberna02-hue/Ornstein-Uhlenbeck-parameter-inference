@@ -263,6 +263,6 @@ function save_plot_safe(fig_handle, plot_folder, file_name)
     exportgraphics(fig_handle, png_file, 'Resolution', 300);
 
     % Save editable MATLAB figure.
-    savefig(fig_handle, fig_files);
+    savefig(fig_handle, fig_file);
 
 end
