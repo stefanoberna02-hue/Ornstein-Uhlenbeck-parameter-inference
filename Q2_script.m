@@ -35,9 +35,9 @@ X_T = zeros(M, 1);
 fprintf('Running %d Euler-Maruyama realisations\n', M);
 tic
 for m = 1:M
-    dW          = sqrt(h) * randn(N, 1); % one BM realisation
-    Y      = euler_maruyama(f, g, X0, h, dW); % full path (N+1 x 1)
-    X_T(m)      = Y(end); % keep only X(T)
+    dW = sqrt(h) * randn(N, 1); % one BM realisation
+    Y = euler_maruyama(f, g, X0, h, dW); % full path (N+1 x 1)
+    X_T(m) = Y(end); % keep only X(T)
     % X_path is overwritten at next iteration
 end
 fprintf('Done in %.1f s\n\n', toc);

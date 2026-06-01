@@ -1,0 +1,8 @@
+Delta = 2^{-0}: alpha_hat = 0.6036,  sigma_hat = 0.6466
+Delta = 2^{-1}: alpha_hat = 0.7634,  sigma_hat = 0.8050
+Delta = 2^{-2}: alpha_hat = 0.8669,  sigma_hat = 0.9119
+Delta = 2^{-3}: alpha_hat = 0.9167,  sigma_hat = 0.9635
+Delta = 2^{-4}: alpha_hat = 0.9383,  sigma_hat = 0.9826
+Delta = 2^{-5}: alpha_hat = 0.9562,  sigma_hat = 1.0001
+Delta = 2^{-6}: alpha_hat = 0.9571,  sigma_hat = 1.0000
+Delta = 2^{-7}: alpha_hat = 0.9586,  sigma_hat = 1.0019
