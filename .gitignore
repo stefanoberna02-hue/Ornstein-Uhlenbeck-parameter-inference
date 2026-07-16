@@ -1,0 +1,8 @@
+# MATLAB temporary and generated files
+*.asv
+*.m~
+*.fig
+
+# Operating-system files
+.DS_Store
+Thumbs.db
